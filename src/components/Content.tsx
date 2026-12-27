@@ -1,4 +1,4 @@
-import { Button } from "./Button";
+import { useState } from 'react';
 import { MovieCard } from "./MovieCard";
 
 interface MovieArray{
@@ -21,21 +21,23 @@ interface PropsContent{
 
 export function Content(props: PropsContent) {
 
-  const { movies, title } = props;
-  
+  const [query, setQuery] = useState('');
+  const key = (term: string) => term.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const visible = props.movies.filter(movie => key(movie.Title).includes(key(query)));
   return (
-    <div className="container">
-    <header>
-      <span className="category">Categoria:<span> {title}</span></span>
-    </header>
-
-    <main>
+    <main className="container">
+      <header>
+        <h1>{props.title}</h1>
+        <input type="search" value={query} aria-label="Pesquisar nesta categoria"
+          placeholder="Pesquisar nesta categoria" onChange={e => setQuery(e.target.value)} />
+      </header>
+      <p role="status">{visible.length ? `${visible.length} título(s)` : 'Nenhum filme encontrado.'}</p>
       <div className="movies-list">
-        {movies.map(movie => (
-          <MovieCard key ={movie.imdbID} title={movie.Title} poster={movie.Poster} runtime={movie.Runtime} rating={movie.Ratings[0].Value} />
+        {visible.map(movie => (
+          <MovieCard key={movie.imdbID} title={movie.Title} poster={movie.Poster}
+            runtime={movie.Runtime} rating={movie.Ratings?.[0]?.Value || 'Sem nota'} />
         ))}
       </div>
     </main>
-  </div>
-  )
+  );
 }

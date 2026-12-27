@@ -18,8 +18,8 @@ export function SideBar(props: PropsContent) {
   const { genres, callback, selectedGenreId } = props;
   
   return (
-  <nav className="sidebar">
-    <span>Watch<p>Me</p></span>
+  <nav aria-label="Categorias" className="sidebar">
+    <span>Watch<b>Me</b></span>
     <div className="buttons-container">
       {genres.map(genre => (
         <Button

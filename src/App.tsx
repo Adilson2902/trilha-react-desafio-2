@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { MovieCard } from './components/MovieCard';
+
 
 import { SideBar } from './components/SideBar';
-// import { Content } from './components/Content';
+
 
 import { api } from './services/api';
 
@@ -35,35 +35,34 @@ export function App() {
   const [genres, setGenres] = useState<GenreResponseProps[]>([]);
 
   const [movies, setMovies] = useState<MovieProps[]>([]);
-  const [selectedGenre, setSelectedGenre] = useState<GenreResponseProps>({} as GenreResponseProps);
+  const [retry, setRetry] = useState(0);
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
 
   useEffect(() => {
-    api.get<GenreResponseProps[]>('genres').then(response => {
-      setGenres(response.data);
-    });
-  }, []);
+    let current = true;
+    setState('loading');
+    Promise.all([
+      api.get<GenreResponseProps[]>('genres'),
+      api.get<MovieProps[]>(`movies/?Genre_id=${selectedGenreId}`)
+    ]).then(([categories, results]) => {
+      if (!current) return;
+      setGenres(categories.data);
+      setMovies(results.data);
+      setState('ready');
+    }).catch(() => { if (current) setState('error'); });
+    return () => { current = false; };
+  }, [selectedGenreId, retry]);
 
-  useEffect(() => {
-    api.get<MovieProps[]>(`movies/?Genre_id=${selectedGenreId}`).then(response => {
-      setMovies(response.data);
-    });
-
-    api.get<GenreResponseProps>(`genres/${selectedGenreId}`).then(response => {
-      setSelectedGenre(response.data);
-    })
-  }, [selectedGenreId]);
-
-  function handleClickButton(id: number) {
-    setSelectedGenreId(id);
-  }
-
+  const selected = genres.find(item => item.id === selectedGenreId);
   return (
-    <div style={{ display: 'flex', flexDirection: 'row' }}>
-
-      <SideBar callback={handleClickButton} genres={genres} selectedGenreId={selectedGenreId}/>
-        
-      <Content title={selectedGenre.title} movies={movies}/>
-
+    <div className="watch">
+      <SideBar callback={setSelectedGenreId} genres={genres} selectedGenreId={selectedGenreId} />
+      {state === 'loading' && <p className="notice" role="status">Carregando catálogo…</p>}
+      {state === 'error' && <div className="notice" role="alert">
+        <p>Não foi possível consultar o catálogo.</p>
+        <button onClick={() => setRetry(n => n + 1)}>Tentar novamente</button>
+      </div>}
+      {state === 'ready' && <Content title={selected?.title || 'Catálogo'} movies={movies} />}
     </div>
-  )
+  );
 }

@@ -14,7 +14,7 @@ export function MovieCard(props: MovieCardProps) {
     <div className="movie-card">
       <img
         src={props.poster}
-        alt={props.title}
+        alt="" loading="lazy"
       />
 
       <div>

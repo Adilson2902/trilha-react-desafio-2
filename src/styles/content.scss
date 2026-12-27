@@ -1,33 +1,20 @@
-.container {
-  max-width: 52.5rem;
-  width: 100%;
-
-  margin: 0 auto;
-}
-
-header {
-  span.category {
-    display: block;
-    margin-top: 2rem;
-
-    font-size: 2.25rem;
-    font-weight: 600;
-    color: var(--gray);
-  }
-
-  span {
-    color: var(--white);
-  }
-}
-
-main {
-  width: 100%;
-  margin-top: 5.625rem;
-
-  .movies-list {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-gap: 4.75rem;
-    list-style: none;
-  }
+.watch { display: grid; grid-template-columns: minmax(210px, 24%) minmax(0, 1fr); min-height: 100vh; }
+.watch .notice, .watch .container { min-width: 0; padding: clamp(20px, 4vw, 55px); }
+.watch header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.watch header input { font: inherit; width: min(100%, 21rem); background: var(--background2); color: white; border: 1px solid #858995; padding: 12px; border-radius: 8px; }
+.watch header input::placeholder { color: var(--gray); }
+.watch p { margin: 12px 0 24px; color: var(--gray); }
+.watch :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.movies-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 24px 16px; }
+.watch .sidebar { padding: 24px 16px; }
+.watch .sidebar > span { font-size: 2.25rem; margin-bottom: 2rem; }
+.watch .sidebar b { color: white; }
+.watch .sidebar button { padding: 14px 12px; font-size: 1rem; gap: 10px; }
+@media (max-width: 740px) {
+  .watch { display: block; }
+  .watch nav.sidebar { max-width: none; padding: 16px; align-items: flex-start; }
+  .watch nav.sidebar > span { margin-bottom: 10px; }
+  .watch nav.sidebar .buttons-container { flex-direction: row; gap: 8px; overflow-x: auto; padding: 6px; }
+  .watch nav.sidebar button { margin: 0; flex: none; width: auto; }
+  .movies-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
 }
