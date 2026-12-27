@@ -1,3 +1,4 @@
+import './mostra-filmes.js'
 import { render } from 'react-dom'
 
 import { App } from './App'
